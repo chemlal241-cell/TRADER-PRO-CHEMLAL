@@ -774,5 +774,5 @@ render();
  if(window.ResizeObserver)new ResizeObserver(draw).observe(wrap);
  window.addEventListener("resize",draw);
  loadHistory();setInterval(loadHistory,300000);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadHistory()});
 })();
