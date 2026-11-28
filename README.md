@@ -68,3 +68,10 @@ The Live Signals candle engine also calculates rule-based observations from vali
 - Each template includes its method, confirmation conditions, invalidation condition and typical timeframes, with a status label indicating calculated observations, manual chart checks, conditional volume requirements or unavailable integrations.
 - The catalogue covers BOS/CHoCH, liquidity sweeps, order blocks/supply-demand, FVG, Premium/Discount, Fibonacci OTE/extensions, S/R flips and round numbers, EMA stack, SuperTrend/ADX, Ichimoku, RSI/MACD/Stochastic, Bollinger Bands, VWAP/volume, candlesticks, divergence, trendlines/channels, chart patterns, London/New York sessions, Investing.com headlines, economic-calendar and DXY context.
 - This is a reference playbook, not an automated execution system. Patterns requiring visual confirmation remain manual; the economic calendar and live DXY series are not connected. No strategy card creates a live BUY/SELL signal.
+
+
+## Signal publication safety gate
+- The SMC/multi-strategy engine may calculate a technical candidate for analysis, but the dashboard publishes WAIT unless both independent out-of-sample backtesting and forward paper validation are explicitly passed.
+- The current validation flags are intentionally false. No BUY/SELL is presented as an actionable signal and no broker orders are sent.
+- Before any future enablement, the gate also checks quote freshness, entry distance, ATR validity, directional SL/TP ordering and bid/ask spread when available.
+- Strategy confluence is a count/score of aligned rules, not a calibrated probability of winning.
