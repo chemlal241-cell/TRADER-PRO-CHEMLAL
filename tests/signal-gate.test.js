@@ -40,3 +40,15 @@ test("validates SELL level ordering",()=>{
 test("does not invent a signal when there is no technical candidate",()=>{
   assert.equal(evaluate({candidate:null,quote}).eligible,false);
 });
+
+
+test("blocks unknown direction and non-finite market values",()=>{
+  assert.equal(evaluate({candidate:{...candidate,side:"HOLD"},quote}).eligible,false);
+  assert.equal(evaluate({candidate,quote:{...quote,price:NaN}}).eligible,false);
+  assert.equal(evaluate({candidate,quote:{...quote,age:-1}}).eligible,false);
+});
+
+test("allows a fresh non-XM reference quote only within its longer freshness limit",()=>{
+  assert.equal(evaluate({candidate,quote:{...quote,source:"XAUS",age:180}}).eligible,true);
+  assert.equal(evaluate({candidate,quote:{...quote,source:"XAUS",age:181}}).eligible,false);
+});
