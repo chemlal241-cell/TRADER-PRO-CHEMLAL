@@ -7,7 +7,7 @@ test("quotes CSV cells and doubles embedded quotes",()=>{
 });
 
 test("neutralizes spreadsheet formula prefixes",()=>{
-  for(const value of ["=1+1","+SUM(A1:A2)","-2+3","@SUM(A1)","  =cmd()","\\t=1+1"]){
+  for(const value of ["=1+1","+SUM(A1:A2)","-2+3","@SUM(A1)","  =cmd()","\t=1+1"]){
     assert.equal(escapeCell(value).startsWith("\"'"),true,value);
   }
 });
