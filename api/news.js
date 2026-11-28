@@ -8,26 +8,26 @@ const FEEDS = [
 
 function decodeEntities(value) {
   return String(value || "")
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 }
 function tag(xml, name) {
-  const match = xml.match(new RegExp("<" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/" + name + "\\\\s*>", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)<\\/" + name + "\\s*>", "i"));
   return match ? decodeEntities(match[1]).replace(/<[^>]*>/g, "").trim() : "";
 }
 function severityFor(title, category) {
   const text = String(title || "").toLowerCase();
-  // Word boundaries must be regex boundaries, not a literal backslash sequence.
-  const high = /\\b(cpi|consumer price index|core pce|pce price index|nonfarm payrolls|non-farm payrolls|nfp|fomc|federal reserve rate decision|fed rate decision|interest rate decision|fed funds rate)\\b/i.test(text);
+  // High is reserved for clearly identifiable, market-moving US releases/decisions.
+  const high = /\b(cpi|consumer price index|core pce|pce price index|nonfarm payrolls|non-farm payrolls|nfp|fomc|federal reserve rate decision|fed rate decision|interest rate decision|fed funds rate)\b/i.test(text);
   if (high) return { severity: "high", severityLabel: "High" };
-  const medium = category === "macro" || /\\b(federal reserve|fed |powell|inflation|unemployment|jobless claims|gdp|retail sales|ism|manufacturing|central bank|treasury yields)\\b/i.test(text);
+  const medium = category === "macro" || /\b(federal reserve|fed |powell|inflation|unemployment|jobless claims|gdp|retail sales|ism|manufacturing|central bank|treasury yields)\b/i.test(text);
   return medium ? { severity: "medium", severityLabel: "Medium" } : { severity: "low", severityLabel: "Low" };
 }
 function parseFeed(xml, feed) {
-  const entries = xml.match(/<item(?:\\s[^>]*)?>[\\s\\S]*?<\\/item\\s*>/gi) || [];
+  const entries = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item\s*>/gi) || [];
   return entries.map(entry => {
     const title = tag(entry, "title");
     const rawLink = tag(entry, "link");
