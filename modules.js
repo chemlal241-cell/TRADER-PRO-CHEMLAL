@@ -547,18 +547,18 @@ document.querySelector("#btCalc").onclick=()=>{const vals=document.querySelector
    $("candleReason").textContent="1h EMA20/50: "+(up?"bullish":down?"bearish":"flat")+". 15m MACD/RSI: "+(momUp?"bullish momentum":momDown?"bearish momentum":"mixed momentum")+". 5m last closed candle: "+new Date(l.last.t).toLocaleString()+".";
    $("candleQuality").textContent="Valid bars: 5m "+l.count+" · 15m "+m.count+" · 1h "+h.count+" | Oldest last-closed age: "+Math.round(candleAge/60000)+" min. Confluence is not a probability.";
    const spot=await getFreshSpot();
-   const signalGate=window.TPCSignalGate;const gateResult=signalGate?signalGate.evaluate({candidate,quote:spot,validation:{outOfSamplePassed:false,forwardPaperPassed:false}}):{allowed:false,reason:"Signal safety module unavailable; fail-closed WAIT."};const spotNearCandidate=gateResult.allowed;
+   const signalGate=window.TPCSignalGate;const gateResult=signalGate?signalGate.evaluate({candidate,quote:spot}):{eligible:false,reason:"Signal safety module unavailable; WAIT."};const spotNearCandidate=gateResult.eligible;
    if(spotNearCandidate){
-     updateLivePanel(candidate.side+" · STRATEGY SIGNAL",candidate.side+" setup passed the website multi-strategy rules and macro checks. Fresh spot $"+spot.price.toFixed(2)+" USD/oz. Paper-test only.",bias,candidate);
+     updateLivePanel(candidate.side+" · REVIEW TRADE",candidate.side+" opportunity passed technical, multi-timeframe and macro filters. Fresh spot $"+spot.price.toFixed(2)+" USD/oz. Strategy not yet statistically validated; review and decide manually. No order is placed.",bias,candidate);
    }else if(candidate){
-    updateLivePanel("WAIT · PRICE MOVED","A "+candidate.side+" technical candidate was detected, but publication is blocked: "+gateResult.reason+" WAIT; no chasing.",bias);
+    updateLivePanel("WAIT · ENTRY NOT VALID","A "+candidate.side+" setup was detected, but it is not suitable at the current price: "+gateResult.reason+" Wait for a new setup; do not chase.",bias);
    }else if(spot.ok){
     updateLivePanel("WAIT · "+bias+" BIAS","Fresh XAUS spot $"+spot.price.toFixed(2)+" USD/oz and verified 5m/15m/1h candles. SMC entry conditions are not confirmed.",bias);
    }else{
     updateLivePanel("WAIT","Candles are verified, but no fresh XAUS spot quote is confirmed. No trade recommendation.","UNAVAILABLE");
    }
    const finalSide=spotNearCandidate?candidate.side:"WAIT";
-   const finalReason=spotNearCandidate?("BUY/SELL confirmed by SMC + multi-strategy and macro filters; paper-only."):candidate?"gateResult.reason||"Signal validation gate blocked publication."":(latestSignalSnapshot?.reason||$("advancedPlan").textContent);
+   const finalReason=spotNearCandidate?("Technical and market checks passed. Statistical validation is not complete; review manually. No order is placed."):candidate?gateResult.reason:(latestSignalSnapshot?.reason||$("advancedPlan").textContent);
    renderSignalDetails(latestSignalSnapshot,finalSide,finalReason);
    saveSignalHistory({key:[finalSide,l.last.t].join("|"),time:Date.now(),candleTime:l.last.t,side:finalSide,trend:latestSignalSnapshot?.trend||bias,confluence:latestSignalSnapshot?.confluence||0,entry:spotNearCandidate?candidate.entry:null,sl:spotNearCandidate?candidate.sl:null,tp1:spotNearCandidate?candidate.tp1:null,tp2:spotNearCandidate?candidate.tp2:null,tp3:spotNearCandidate?candidate.tp3:null,reason:finalReason});
    renderSignalStrength();
