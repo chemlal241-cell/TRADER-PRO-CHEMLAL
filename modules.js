@@ -143,6 +143,22 @@ document.querySelector("#btCalc").onclick=()=>{const vals=document.querySelector
   try{const items=JSON.parse(localStorage.getItem(signalHistoryKey)||"[]"),list=Array.isArray(items)?items:[],last=list[0];if(last&&last.key===item.key)return;list.unshift(item);localStorage.setItem(signalHistoryKey,JSON.stringify(list.slice(0,50)));renderSignalHistory()}catch(_){}
  }
  renderSignalHistory();
+ function renderOperationalStats(biasLabel,plan,atrValue,referencePrice){
+  const card=root.querySelector(".ai-signal-card");if(!card)return;
+  let host=card.querySelector("#aiOperationalStats");
+  if(!host){host=document.createElement("div");host.id="aiOperationalStats";host.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff12";card.append(host);}
+  let history=[];try{const parsed=JSON.parse(localStorage.getItem(signalHistoryKey)||"[]");history=Array.isArray(parsed)?parsed:[]}catch(_){}
+  const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Casablanca",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
+  const today=dateKey(Date.now()),valid=history.filter(x=>x&&["BUY","SELL"].includes(x.side));
+  const todayItems=valid.filter(x=>{try{return dateKey(x.time)===today}catch(_){return false}});
+  const last=valid.slice().sort((a,b)=>Number(b.time)-Number(a.time))[0];
+  const atrPct=Number.isFinite(Number(atrValue))&&Number(referencePrice)>0?Number(atrValue)/Number(referencePrice)*100:null;
+  const volatility=atrPct===null?"—":atrPct<0.08?"LOW":atrPct<0.18?"NORMAL":"HIGH";
+  const time=last?new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short",hour12:false}).format(new Date(last.time))+" · Morocco":"No BUY/SELL yet";
+  const cells=[["TREND",biasLabel||"—"],["VOLATILITY",volatility+(atrPct===null?"":" · 5m ATR")],["LAST SIGNAL",last?last.side+" · "+time:time],["SIGNALS TODAY",String(todayItems.length)],["MODE","QUALITY · MANUAL"]];
+  host.replaceChildren();
+  cells.forEach(([label,value])=>{const box=document.createElement("div");box.style.cssText="min-width:0;padding:9px 10px;border:1px solid #ffffff12;border-radius:10px;background:#111820";const title=document.createElement("div");title.textContent=label;title.style.cssText="font-size:10px;letter-spacing:.7px;color:#8995a5;margin-bottom:5px";const val=document.createElement("strong");val.textContent=value;val.style.cssText="display:block;font-size:12px;color:#e9edf2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums";box.append(title,val);host.append(box)});
+ }
  function renderSignalStrength(){
   const card=root.querySelector(".ai-signal-card");if(!card)return;
   const plan=activeSignalPlan;
@@ -561,6 +577,7 @@ document.querySelector("#btCalc").onclick=()=>{const vals=document.querySelector
    const finalReason=spotNearCandidate?("Technical and market checks passed. Statistical validation is not complete; review manually. No order is placed."):candidate?gateResult.reason:(latestSignalSnapshot?.reason||$("advancedPlan").textContent);
    renderSignalDetails(latestSignalSnapshot,finalSide,finalReason);
    saveSignalHistory({key:[finalSide,l.last.t].join("|"),time:Date.now(),candleTime:l.last.t,side:finalSide,trend:latestSignalSnapshot?.trend||bias,confluence:latestSignalSnapshot?.confluence||0,entry:spotNearCandidate?candidate.entry:null,sl:spotNearCandidate?candidate.sl:null,tp1:spotNearCandidate?candidate.tp1:null,tp2:spotNearCandidate?candidate.tp2:null,tp3:spotNearCandidate?candidate.tp3:null,reason:finalReason});
+   renderOperationalStats(bias,spotNearCandidate?candidate:null,candidate?.atr||latestSignalSnapshot?.atr,spot.ok?spot.price:null);
    renderSignalStrength();
    const aiStatus=root.querySelector("#aiSignalLive");if(aiStatus)aiStatus.textContent=spot.ok?"● SMC DATA CHECKED":"● DATA UNAVAILABLE";
    $("candleMeta").textContent="Source: XAUS /api/v1/chart (XAU series via Yahoo Finance proxy). Refreshed: "+new Date().toLocaleString()+". Last forming candle excluded from indicators.";
@@ -571,6 +588,7 @@ document.querySelector("#btCalc").onclick=()=>{const vals=document.querySelector
    $("candleReason").textContent=String(error.message||error)+". No fallback or simulated candles are used.";
    $("candleQuality").textContent="A valid, fresh OHLC history is required before analysis can continue.";
    updateLivePanel("WAIT","No verified candle set is available. Live Signals is held in WAIT; no trade recommendation.", "UNAVAILABLE");
+   renderOperationalStats("UNAVAILABLE",null,null,null);
    $("candleRows").textContent="Candle validation failed.";
   }finally{loading=false}
  }
