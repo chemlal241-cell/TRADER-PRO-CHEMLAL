@@ -13,9 +13,26 @@ A multilingual (English, Arabic, French, Spanish) XAU/USD analysis dashboard.
 - Risk Lab, browser-local Trade Journal, manual Risk Checklist and user-entered R-multiple statistics calculator.
 
 ## Deploy
-1. Import this repository into Vercel.
-2. In Vercel → Project → Settings → Environment Variables, set `APP_PASSWORD` and `SESSION_SECRET` (at least 32 random characters).
-3. Redeploy after environment changes.
+
+1. Import this repository into Vercel and deploy the `main` branch.
+2. In Vercel → Project → Settings → Environment Variables, configure:
+   - `SITE_PASSWORD`: a long, unique password used by the private login page.
+   - `XM_BRIDGE_TOKEN`: a separate random secret used only by the MT5 quote bridge.
+   - `SUPABASE_URL`: the Supabase project URL.
+   - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key. Keep it server-side; never expose it in browser code or commit it.
+3. In Supabase SQL Editor, run `supabase/xm_quotes.sql` once to create the quote table.
+4. Redeploy after changing environment variables.
+
+The login API reads `SITE_PASSWORD` and derives its session-signing key from that password. `APP_PASSWORD` and `SESSION_SECRET` are not read by the current code.
+
+## XM MT5 quote bridge
+
+1. Add the deployed site's full URL ending in `/api/xm-quote` to the MT5 Expert Advisor's `InpEndpoint` input.
+2. Set `InpBridgeToken` to the exact same value as Vercel's `XM_BRIDGE_TOKEN`.
+3. In MetaTrader 5, allow WebRequest for the deployed site's origin under Tools → Options → Expert Advisors.
+4. Attach `mt5/ChemlalBridge.mq5` to the broker's XAUUSD (or gold) chart. The EA sends quotes only; it contains no order-placement functions.
+
+The dashboard prefers a fresh XM quote when the bridge and Supabase are configured. Otherwise it falls back to the validated XAUS reference quote. These are indicative/reference data sources and may differ from executable broker prices.
 
 ## Candle data source
 The candle engine requests:

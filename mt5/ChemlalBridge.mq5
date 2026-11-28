@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property version "1.10"
-input string InpEndpoint = "https://traderprochemlal-nine.vercel.app/api/xm-quote";
+input string InpEndpoint = ""; // Full deployed URL ending in /api/xm-quote
 input string InpBridgeToken = ""; // Paste the same secret configured in Vercel
 input string InpSymbol = "";      // Blank = chart symbol; or enter broker gold symbol
 input int InpIntervalSeconds = 1;
@@ -15,6 +15,11 @@ long lastTickTimeMsc = 0;
 int OnInit()
 {
    symbolToUse = (InpSymbol == "" ? _Symbol : InpSymbol);
+   if(InpEndpoint == "" || StringFind(InpEndpoint, "https://") != 0 || StringFind(InpEndpoint, "/api/xm-quote") < 0)
+   {
+      Print("ChemlalBridge: set InpEndpoint to your deployed HTTPS URL ending in /api/xm-quote.");
+      return INIT_PARAMETERS_INCORRECT;
+   }
    if(InpBridgeToken == "")
    {
       Print("ChemlalBridge: set InpBridgeToken before starting.");
