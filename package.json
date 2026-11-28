@@ -1,0 +1,12 @@
+{
+  "name": "trader-pro-chemlal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TRADER-PRO-CHEMLAL XAU/USD analysis dashboard",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
