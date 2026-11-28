@@ -4,11 +4,9 @@
   if(root)root.TPCSignalGate=api;
 })(typeof window!=="undefined"?window:globalThis,function(){
   "use strict";
-  function evaluate({candidate,quote,validation={},maxEntryAtr=0.5}={}){
-    const block=reason=>({allowed:false,reason});
+  function evaluate({candidate,quote,maxEntryAtr=0.5}={}){
+    const block=reason=>({eligible:false,reason,validationStatus:"UNVALIDATED"});
     if(!candidate)return block("No complete technical setup.");
-    if(validation.outOfSamplePassed!==true||validation.forwardPaperPassed!==true)
-      return block("Independent out-of-sample backtest and forward paper validation have not both passed.");
     if(!quote||quote.ok!==true)return block("No verified fresh market quote.");
     const price=Number(quote.price),age=Number(quote.age),atr=Number(candidate.atr);
     const maxAge=quote.source==="XM MT5"?20:180;
@@ -24,11 +22,11 @@
     const maxDistance=Math.max(atr*maxEntryAtr,price*0.0005);
     if(Math.abs(price-entry)>maxDistance)return block("Live price moved outside the permitted entry zone.");
     if(Number.isFinite(Number(quote.bid))&&Number.isFinite(Number(quote.ask))){
-      const spread=Number(quote.ask)-Number(quote.bid);
-      if(spread<0||spread>Math.max(atr*0.1,price*0.0002))
+      const bid=Number(quote.bid),ask=Number(quote.ask),spread=ask-bid;
+      if(bid<=0||ask<=0||spread<0||spread>Math.max(atr*0.1,price*0.0002))
         return block("Bid/ask spread is too wide or invalid.");
     }
-    return {allowed:true,reason:"All signal safety gates passed."};
+    return {eligible:true,reason:"Technical, quote and risk checks passed. Review and decide manually.",validationStatus:"UNVALIDATED"};
   }
   return Object.freeze({evaluate});
 });
