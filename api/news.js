@@ -21,9 +21,9 @@ function tag(xml, name) {
 function severityFor(title, category) {
   const text = String(title || "").toLowerCase();
   // High is reserved for clearly identifiable, market-moving US releases/decisions.
-  const high = /\\b(cpi|consumer price index|core pce|pce price index|nonfarm payrolls|non-farm payrolls|nfp|fomc|federal reserve rate decision|fed rate decision|interest rate decision|fed funds rate)\\b/i.test(text);
+  const high = /\b(cpi|consumer price index|core pce|pce price index|nonfarm payrolls|non-farm payrolls|nfp|fomc|federal reserve rate decision|fed rate decision|interest rate decision|fed funds rate)\b/i.test(text);
   if (high) return { severity: "high", severityLabel: "High" };
-  const medium = category === "macro" || /\\b(federal reserve|fed |powell|inflation|unemployment|jobless claims|gdp|retail sales|ism|manufacturing|central bank|treasury yields)\\b/i.test(text);
+  const medium = category === "macro" || /\b(federal reserve|fed |powell|inflation|unemployment|jobless claims|gdp|retail sales|ism|manufacturing|central bank|treasury yields)\b/i.test(text);
   return medium ? { severity: "medium", severityLabel: "Medium" } : { severity: "low", severityLabel: "Low" };
 }
 function parseFeed(xml, feed) {
@@ -46,7 +46,7 @@ function parseFeed(xml, feed) {
       severity: severity.severity, severityLabel: severity.severityLabel };
   }).filter(Boolean);
 }
-module.exports = async function (req, res) {
+async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ error: "Method not allowed" }); }
@@ -67,4 +67,6 @@ module.exports = async function (req, res) {
     .slice(0, 24);
   if (!unique.length) return res.status(502).json({ error: "Investing.com news feeds are temporarily unavailable", items: [], partial: true });
   return res.status(200).json({ source: "Investing.com RSS", updatedAt: new Date().toISOString(), partial: failed > 0, items: unique });
-};
+}
+module.exports = handler;
+module.exports.severityFor = severityFor;
