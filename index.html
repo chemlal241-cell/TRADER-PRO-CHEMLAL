@@ -146,7 +146,82 @@ body{background:radial-gradient(ellipse at 50% -20%,#39250d66,transparent 42%),l
 </style>
 <style>
 .ai-price-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-top:14px;border:1px solid #2c3940;border-radius:11px;background:#101a20;color:#91a2ac;font-size:11px}.ai-price-line b{font-size:18px;color:#f2d18b;font-variant-numeric:tabular-nums}.ai-price-line small{color:#83919a}#aiPriceMove{font-size:10px;font-weight:800;white-space:nowrap;color:#9aa6ad}#aiPriceMove[data-move="up"]{color:#35d58a}#aiPriceMove[data-move="down"]{color:#ff777d}#aiPriceMove[data-move="stale"]{color:#f3a33b}.ai-confidence-track span[data-strength="low"]{background:linear-gradient(90deg,#e44848,#e76b45)!important;box-shadow:0 0 12px #e4484888!important}.ai-confidence-track span[data-strength="medium"]{background:linear-gradient(90deg,#e44848,#f3a33b,#e5d24a)!important;box-shadow:0 0 12px #f3a33b88!important}.ai-confidence-track span[data-strength="high"]{background:linear-gradient(90deg,#e44848,#f3a33b,#27c878)!important;box-shadow:0 0 12px #27c87888!important}.ai-signal-card{background:linear-gradient(145deg,#0e281f,#111922)!important;border:1px solid #245c43!important;border-radius:20px!important;padding:20px!important;overflow:hidden}.ai-signal-head{display:flex;justify-content:space-between;align-items:center;color:#cbd5d0;font-size:14px;font-weight:700}.ai-signal-head #aiSignalLive{color:#48c98b;font-size:12px}.ai-signal-main{text-align:center;padding:34px 10px 16px}.ai-signal-main>strong{display:block;font-size:clamp(38px,6vw,58px);letter-spacing:2px;color:#f1d18a;line-height:1.2}.ai-signal-card.is-buy .ai-signal-main>strong{color:#36d486}.ai-signal-card.is-sell .ai-signal-main>strong{color:#ff777d}.ai-confidence{display:flex;justify-content:center;align-items:center;gap:12px;margin:18px auto 8px;max-width:310px}.ai-confidence-track{height:12px;flex:1;background:#242b35;border-radius:20px;overflow:hidden}.ai-confidence-track{position:relative;box-shadow:0 0 12px #2bc87822}.ai-confidence-track span{display:block;width:0;height:100%;background:linear-gradient(90deg,#159b58,#35e58b,#a1ffc7,#24c875);background-size:220% 100%;border-radius:20px;transition:width 1s cubic-bezier(.2,.8,.2,1);animation:aiBarFlow 2s linear infinite,aiBarGlow 1.8s ease-in-out infinite alternate;box-shadow:0 0 12px #2bc87888}@keyframes aiBarFlow{from{background-position:100% 0}to{background-position:-120% 0}}@keyframes aiBarGlow{from{filter:brightness(.9)}to{filter:brightness(1.25)}}.ai-confidence b{color:#68d99c;min-width:42px;text-align:left}.ai-signal-main small{color:#84919b;font-size:11px}.ai-level-list{display:grid;gap:8px}.ai-level{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border:1px solid #303640;border-radius:12px;background:#171d26;color:#aeb8c4}.ai-level b{font-variant-numeric:tabular-nums;color:#d6dce4;letter-spacing:1px}.ai-level.stop{background:#291b20;border-color:#61313a}.ai-level.target{background:#123326;border-color:#245c43}.ai-signal-footer{text-align:center;color:#a5afbb;font-size:13px;padding:20px 8px 4px;line-height:1.6}
-</style></head>
+</style>
+<style>
+/* Premium visual refinement — reference-inspired, with no change to signal logic */
+:root{--ui-emerald:#2bd47d;--ui-emerald-soft:#153b2b;--ui-gold:#f4c76b;--ui-stroke:#343541;--ui-muted:#9a9eaa}
+#app{isolation:isolate}
+#app .top{gap:clamp(12px,2vw,24px);box-shadow:0 14px 42px #0008,inset 0 1px #ffffff0c}
+#app .brand{min-width:0}
+#app .brand h1{line-height:1.25}
+#app .top-quote{padding:5px 16px;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}
+#app .top-quote strong{font-variant-numeric:tabular-nums;text-shadow:0 0 24px #f4c76b22}
+#app .session-strip{min-height:54px;box-shadow:0 8px 24px #0004}
+#app .session-chip{transition:background .2s,border-color .2s,color .2s}
+#app .session-chip.open{box-shadow:inset 0 0 18px #27d47b12}
+#app .tabs{scrollbar-width:thin;scrollbar-color:#765a2e transparent}
+#app .tab{transition:background .2s,border-color .2s,color .2s,transform .2s}
+#app .tab:focus-visible{outline:2px solid var(--ui-gold);outline-offset:2px}
+#app .card,#app .module-card{box-shadow:0 12px 32px #0005,inset 0 1px #ffffff08}
+#app .ai-signal-card{position:relative;isolation:isolate}
+#app .ai-signal-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#2bd47d,transparent);opacity:.8;pointer-events:none}
+#app .ai-signal-head{letter-spacing:.35px}
+#app .ai-signal-head #aiSignalLive{padding:5px 9px;border:1px solid #2b7a50;border-radius:30px;background:#103321;font-weight:800;letter-spacing:.5px}
+#app .ai-price-line{background:linear-gradient(100deg,#111d1a,#121b20);border-color:#315444}
+#app .ai-level{min-height:54px;gap:12px;transition:border-color .2s,background .2s}
+#app .ai-level.entry{background:linear-gradient(100deg,#182126,#171d24)}
+#app .ai-level.stop{background:linear-gradient(100deg,#291b20,#21191e)}
+#app .ai-level.target{background:linear-gradient(100deg,#123326,#14271f)}
+#app .ai-level b{font-variant-numeric:tabular-nums}
+#app .ai-confidence-track{height:11px;border:1px solid #ffffff10}
+#app .ai-signal-footer{border-top:1px solid #ffffff0d;margin-top:8px}
+#app button:active{transform:translateY(0) scale(.985)}
+#app input:hover,#app select:hover,#app textarea:hover{border-color:#77603a}
+@media(min-width:901px){
+ #app .tabs{padding:8px 10px;gap:7px}
+ #app .tab{padding-inline:clamp(11px,1.2vw,17px)}
+ #app #overview{max-width:1120px;margin-inline:auto}
+}
+@media(max-width:900px){
+ #app .top{display:flex;align-items:center;gap:10px}
+ #app .brand{flex:1 1 100%}
+ #app .top-quote{order:2;flex:1 1 100%;align-items:flex-start;border:0;border-top:1px solid #ffffff12;padding:12px 2px 3px}
+ #app .actions{order:3;display:flex;flex-wrap:wrap;width:100%}
+ #app .actions .btn{flex:1}
+ #app .session-strip{align-items:center}
+ #app .session-note{width:100%;margin:2px 0 0}
+ #app .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:7px;mask-image:linear-gradient(90deg,#000 0%,#000 94%,transparent 100%)}
+ #app .tab{scroll-snap-align:start;flex:0 0 auto}
+ #app .ai-signal-card{padding:clamp(15px,4vw,22px)!important}
+ #app .ai-signal-main{padding:28px 6px 14px}
+}
+@media(max-width:560px){
+ #app.wrap{padding:10px 9px calc(18px + env(safe-area-inset-bottom))}
+ #app .top{border-radius:15px;padding:12px}
+ #app .brand .logo{width:42px;height:42px;flex-basis:42px}
+ #app .brand h1{font-size:15px}
+ #app .brand small{font-size:9px}
+ #app .top-quote strong{font-size:31px}
+ #app .actions select{min-width:64px;flex:0 0 auto}
+ #app .actions .btn{padding:10px 11px}
+ #app .session-strip{padding:10px;gap:7px}
+ #app .session-strip>b{width:100%;font-size:9px}
+ #app .session-chip{flex:1 1 auto;text-align:center;padding:7px 8px}
+ #app .tabs{margin-inline:-1px;border-radius:12px}
+ #app .tab{font-size:11px;padding:9px 11px;min-height:39px}
+ #app .ai-signal-head{font-size:12px}
+ #app .ai-signal-main>strong{font-size:clamp(35px,10vw,47px);letter-spacing:1px}
+ #app .ai-confidence{max-width:100%;gap:9px}
+ #app .ai-level{padding:12px 11px;font-size:12px}
+ #app .ai-level b{font-size:12px;letter-spacing:.3px}
+ #app .card,#app .module-card{border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app *,#app *:before,#app *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+</head>
 <body>
 <div id="login" class="wrap login card">
  <div class="brand"><div class="logo">₿</div><div><h1>TRADER PRO CHEMLAL</h1><small>AI GOLD SIGNALS</small></div></div>
